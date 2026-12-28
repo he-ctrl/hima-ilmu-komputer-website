@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {youtubeId} from '../lib/data';
+import {youtubeId,imgSrc} from '../lib/data';
 
 const FONTS=['Arial','Georgia','Times New Roman','Verdana','Courier New','Trebuchet MS','Comic Sans MS'];
 const LINK_TYPES=['Instagram','WhatsApp','YouTube','Website','Lainnya'];
@@ -191,7 +191,7 @@ export default function AdminPage(){
       {seed&&<p className="hint">Menampilkan kegiatan contoh. Simpan atau hapus salah satunya untuk mulai memakai database.</p>}
       <div className="admin-list">{activities.map(a=>(
         <div key={a.id} className="admin-item">
-          {a.cover?<img src={a.cover} alt=""/>:<div className="admin-thumb-empty">🎓</div>}
+          {a.cover?<img src={imgSrc(a.cover)} alt=""/>:<div className="admin-thumb-empty">🎓</div>}
           <div className="admin-item-body"><b>{a.title}</b><span>{a.category} • {a.date} • {(a.sections||[]).length} section</span></div>
           <button className="btn btn-outline" type="button" onClick={()=>setEditing(JSON.parse(JSON.stringify(a)))}>Edit</button>
           <button className="btn btn-danger" type="button" onClick={()=>remove(a)}>Hapus</button>
@@ -219,7 +219,7 @@ export default function AdminPage(){
       <label>atau URL foto sampul
         <input type="url" placeholder="https://…" value={editing.cover?.startsWith('data:')?'':(editing.cover||'')} onChange={e=>setEditing({...editing,cover:e.target.value})}/>
       </label>
-      {editing.cover&&<img className="media-preview" src={editing.cover} alt="Sampul"/>}
+      {editing.cover&&<img className="media-preview" src={imgSrc(editing.cover)} alt="Sampul"/>}
 
       <h3>Section Isi Kegiatan</h3>
       <p className="hint">Susun isi kegiatan dari section: Word (teks dengan toolbar), Media (gambar/video), Link (tautan medsos/website). Urutan bisa digeser naik/turun.</p>
