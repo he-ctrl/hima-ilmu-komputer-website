@@ -39,9 +39,14 @@ export default function Page(){
   const [showCal,setShowCal]=useState(false);
   const [calMonth,setCalMonth]=useState(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');});
   useEffect(()=>{
+    const onPop=()=>{setSelected(null);};
+    window.addEventListener('popstate',onPop);
     fetch('/api/activities').then(r=>r.json()).then(d=>{if(Array.isArray(d.activities))setActivities(d.activities);}).catch(()=>{}).finally(()=>setLoading(false));
     try{const t=localStorage.getItem('hima-theme');if(t==='dark'||t==='light'){setTheme(t);document.documentElement.dataset.theme=t;}}catch{}
+    return ()=>window.removeEventListener('popstate',onPop);
   },[]);
+  function openActivity(a){setSelected(a);window.scrollTo({top:0});try{history.pushState({activity:a.id},'', '#'+a.id);}catch{}}
+  function closeActivity(){setSelected(null);try{if(location.hash)history.back();}catch{}}
   function toggleTheme(){
     const cur=theme||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
     const next=cur==='dark'?'light':'dark';
@@ -95,13 +100,13 @@ export default function Page(){
           </div>
           <div className="cal-grid cal-dow">{['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=><span key={d}>{d}</span>)}</div>
           <div className="cal-grid">{calDays.map((c,i)=>c===null?<span key={i} className="cal-cell empty"/>
-            :<button key={i} type="button" className={'cal-cell'+(c.acts.length?' has':'')} title={c.acts.map(a=>a.title).join(', ')} onClick={()=>{if(c.acts.length===1){setSelected(c.acts[0]);window.scrollTo({top:0});}else if(c.acts.length>1){setFromMonth(calMonth);setToMonth(calMonth);}}}>{c.d}{c.acts.length>0&&<i>{c.acts.length}</i>}</button>)}</div>
+            :<button key={i} type="button" className={'cal-cell'+(c.acts.length?' has':'')} title={c.acts.map(a=>a.title).join(', ')} onClick={()=>{if(c.acts.length===1){openActivity(c.acts[0]);}else if(c.acts.length>1){setFromMonth(calMonth);setToMonth(calMonth);}}}>{c.d}{c.acts.length>0&&<i>{c.acts.length}</i>}</button>)}</div>
           <p className="hint">Tanggal bertanda = ada kegiatan. Klik tanggal untuk membuka kegiatannya.</p>
         </div>)}
         {loading?<p className="hint">Memuat kegiatan…</p>
         :filtered.length===0?<p className="hint">Belum ada kegiatan yang cocok.</p>
         :<div className="grid">{filtered.map((a,i)=>(
-          <article key={a.id} className="card" style={{animationDelay:`${Math.min(i,12)*70}ms`}} onClick={()=>{setSelected(a);window.scrollTo({top:0});}}>
+          <article key={a.id} className="card" style={{animationDelay:`${Math.min(i,12)*70}ms`}} onClick={()=>openActivity(a)}>
             {a.cover?<img className="card-cover" src={a.cover} alt={a.title}/>
               :<div className="card-cover card-cover-empty">🎓</div>}
             <div className="card-body">
@@ -114,7 +119,7 @@ export default function Page(){
         </div>}
       </>)}
       {selected&&(<article className="detail">
-        <button className="btn btn-ghost" type="button" onClick={()=>setSelected(null)}>← Kembali ke daftar kegiatan</button>
+        <button className="btn btn-ghost" type="button" onClick={closeActivity}>← Kembali ke daftar kegiatan</button>
         {selected.cover&&<img className="detail-cover" src={selected.cover} alt={selected.title}/>}
         <span className="badge">{selected.category}</span>
         <h2>{selected.title}</h2>
