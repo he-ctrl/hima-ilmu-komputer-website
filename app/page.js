@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {sanitizeHtml,youtubeId} from './lib/data';
+import {sanitizeHtml,youtubeId,imgSrc} from './lib/data';
 
 function fmtDate(d){
   if(!d)return '';
@@ -17,7 +17,7 @@ function SectionView({s}){
     return(<figure className="media-section">
       {yt?<div className="video-wrap"><iframe src={`https://www.youtube.com/embed/${yt}`} title={s.caption||'Video'} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>
         :s.kind==='video'?<video src={s.src} controls playsInline/>
-        :<img src={s.src} alt={s.caption||'Foto kegiatan'}/>}
+        :<img src={imgSrc(s.src)} alt={s.caption||'Foto kegiatan'}/>}
       {s.caption&&<figcaption>{s.caption}</figcaption>}
     </figure>);
   }
@@ -41,11 +41,12 @@ export default function Page(){
   useEffect(()=>{
     const onPop=()=>{setSelected(null);};
     window.addEventListener('popstate',onPop);
-    fetch('/api/activities').then(r=>r.json()).then(d=>{if(Array.isArray(d.activities))setActivities(d.activities);}).catch(()=>{}).finally(()=>setLoading(false));
+    fetch('/api/activities?list=1').then(r=>r.json()).then(d=>{if(Array.isArray(d.activities))setActivities(d.activities);}).catch(()=>{}).finally(()=>setLoading(false));
     try{const t=localStorage.getItem('hima-theme');if(t==='dark'||t==='light'){setTheme(t);document.documentElement.dataset.theme=t;}}catch{}
     return ()=>window.removeEventListener('popstate',onPop);
   },[]);
-  function openActivity(a){setSelected(a);window.scrollTo({top:0});try{history.pushState({activity:a.id},'', '#'+a.id);}catch{}}
+  function openActivity(a){setSelected(a);window.scrollTo({top:0});try{history.pushState({activity:a.id},'', '#'+a.id);}catch{}
+    if(!a.sections||a.sections.length===0){fetch('/api/activities?id='+encodeURIComponent(a.id)).then(r=>r.json()).then(d=>{if(d.activity)setSelected(prev=>prev&&prev.id===a.id?d.activity:prev);}).catch(()=>{});}}
   function closeActivity(){setSelected(null);try{if(location.hash)history.back();}catch{}}
   function toggleTheme(){
     const cur=theme||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
@@ -107,7 +108,7 @@ export default function Page(){
         :filtered.length===0?<p className="hint">Belum ada kegiatan yang cocok.</p>
         :<div className="grid">{filtered.map((a,i)=>(
           <article key={a.id} className="card" style={{animationDelay:`${Math.min(i,12)*70}ms`}} onClick={()=>openActivity(a)}>
-            {a.cover?<img className="card-cover" src={a.cover} alt={a.title}/>
+            {a.cover?<img className="card-cover" src={imgSrc(a.cover)} alt={a.title} loading="lazy" decoding="async"/>
               :<div className="card-cover card-cover-empty">🎓</div>}
             <div className="card-body">
               <span className="badge">{a.category}</span>
@@ -120,7 +121,7 @@ export default function Page(){
       </>)}
       {selected&&(<article className="detail">
         <button className="btn btn-ghost" type="button" onClick={closeActivity}>← Kembali ke daftar kegiatan</button>
-        {selected.cover&&<img className="detail-cover" src={selected.cover} alt={selected.title}/>}
+        {selected.cover&&<img className="detail-cover" src={imgSrc(selected.cover)} alt={selected.title}/>}
         <span className="badge">{selected.category}</span>
         <h2>{selected.title}</h2>
         <p className="card-date">{fmtDate(selected.date)}</p>
