@@ -100,6 +100,7 @@ export default function AdminPage(){
   const [username,setUsername]=useState('admin');
   const [password,setPassword]=useState('');
   const [msg,setMsg]=useState('');
+  const [confirmDelete,setConfirmDelete]=useState(null);
   const [activities,setActivities]=useState([]);
   const [seed,setSeed]=useState(false);
   const [editing,setEditing]=useState(null);
@@ -139,7 +140,8 @@ export default function AdminPage(){
     setEditing(JSON.parse(JSON.stringify(d.activity||a)));
   }
   async function remove(a){
-    if(!confirm(`Hapus kegiatan "${a.title}"?`))return;
+    if(confirmDelete!==a.id){setConfirmDelete(a.id);setMsg(`Klik "Ya, hapus" untuk menghapus "${a.title}" dari database.`);return;}
+    setConfirmDelete(null);
     const r=await fetch('/api/activities?id='+encodeURIComponent(a.id),{method:'DELETE'});
     const d=await r.json().catch(()=>({}));
     if(!r.ok){setMsg(d.error||'Gagal menghapus.');return;}
@@ -198,7 +200,7 @@ export default function AdminPage(){
           {a.cover?<img src={imgSrc(a.cover)} alt=""/>:<div className="admin-thumb-empty">🎓</div>}
           <div className="admin-item-body"><b>{a.title}</b><span>{a.category} • {a.date} • </span></div>
           <button className="btn btn-outline" type="button" onClick={()=>editActivity(a)}>Edit</button>
-          <button className="btn btn-danger" type="button" onClick={()=>remove(a)}>Hapus</button>
+          <button className="btn btn-danger" type="button" onClick={()=>remove(a)}>{confirmDelete===a.id?'Ya, hapus':'Hapus'}</button>
         </div>))}
       </div>
       <section className="panel">
