@@ -346,3 +346,22 @@ nav.navbar{top:12px;left:16px;right:16px;max-width:1048px;background:var(--nav-g
 .prodi-card{background:var(--card);border:1px solid var(--separator);border-radius:16px;padding:18px}
 .prodi-card h3{margin:0 0 8px;color:var(--accent-text)}
 .prodi-card p{margin:0;color:var(--label-secondary)}
+
+.pagination{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:28px 0}
+.pagination .btn{min-width:42px}
+.pagination .btn:disabled{opacity:.4;cursor:default}
+
+.carousel{position:relative;overflow:hidden;padding:0}
+.carousel-track{display:flex;transition:transform .6s ease}
+.carousel-slide{flex:0 0 100%;position:relative;cursor:pointer}
+.carousel-slide img{width:100%;height:340px;object-fit:cover;display:block}
+.carousel-empty{height:340px;display:grid;place-items:center;font-size:64px}
+.carousel-caption{position:absolute;left:0;right:0;bottom:0;padding:36px 22px 18px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.carousel-caption h3{margin:8px 0 4px;font-size:24px}
+.carousel-caption p{margin:0;opacity:.85}
+.carousel-btn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:26px;cursor:pointer}
+.carousel-btn.prev{left:12px}.carousel-btn.next{right:12px}
+.carousel-dots{position:absolute;right:16px;top:14px;display:flex;gap:6px}
+.carousel-dots .dot{width:9px;height:9px;border-radius:50%;border:0;background:rgba(255,255,255,.5);cursor:pointer;padding:0}
+.carousel-dots .dot.active{background:#fff;width:22px;border-radius:6px}
+@media(max-width:640px){.carousel-slide img,.carousel-empty{height:230px}.carousel-caption h3{font-size:19px}}

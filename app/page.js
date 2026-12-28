@@ -37,14 +37,29 @@ export default function Page(){
   const [fromMonth,setFromMonth]=useState('');
   const [toMonth,setToMonth]=useState('');
   const [showCal,setShowCal]=useState(false);
+  const [pageNum,setPageNum]=useState(1);
+  const [perPage,setPerPage]=useState(9);
+  const [slide,setSlide]=useState(0);
+  const [randomNews,setRandomNews]=useState([]);
   const [calMonth,setCalMonth]=useState(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');});
   useEffect(()=>{
     const onPop=()=>{setSelected(null);};
     window.addEventListener('popstate',onPop);
-    fetch('/api/activities?list=1').then(r=>r.json()).then(d=>{if(Array.isArray(d.activities))setActivities(d.activities);}).catch(()=>{}).finally(()=>setLoading(false));
-    try{const t=localStorage.getItem('hima-theme');if(t==='dark'||t==='light'){setTheme(t);document.documentElement.dataset.theme=t;}}catch{}
-    return ()=>window.removeEventListener('popstate',onPop);
+    fetch('/api/activities?list=1').then(r=>r.json()).then(d=>{if(Array.isArray(d.activities)){setActivities(d.activities);const hl=d.activities.filter(a=>a.highlight);setRandomNews(hl.length?hl:[...d.activities].sort(()=>Math.random()-0.5).slice(0,8));}}).catch(()=>{}).finally(()=>setLoading(false));
+    const mq=window.matchMedia('(prefers-color-scheme: dark)');
+    try{const t=localStorage.getItem('hima-theme');
+      if(t==='dark'||t==='light'){setTheme(t);document.documentElement.dataset.theme=t;}
+      else setTheme(mq.matches?'dark':'light');
+    }catch{setTheme(mq.matches?'dark':'light');}
+    const onScheme=e=>{try{if(!localStorage.getItem('hima-theme'))setTheme(e.matches?'dark':'light');}catch{}};
+    mq.addEventListener?.('change',onScheme);
+    return ()=>{window.removeEventListener('popstate',onPop);mq.removeEventListener?.('change',onScheme);};
   },[]);
+  useEffect(()=>{
+    if(randomNews.length<2||selected)return;
+    const t=setInterval(()=>setSlide(v=>(v+1)%randomNews.length),4000);
+    return ()=>clearInterval(t);
+  },[randomNews,selected]);
   function openActivity(a){setSelected(a);window.scrollTo({top:0});try{history.pushState({activity:a.id},'', '#'+a.id);}catch{}
     if(!a.sections||a.sections.length===0){fetch('/api/activities?id='+encodeURIComponent(a.id)).then(r=>r.json()).then(d=>{if(d.activity)setSelected(prev=>prev&&prev.id===a.id?d.activity:prev);}).catch(()=>{});}}
   function closeActivity(){setSelected(null);try{if(location.hash)history.back();}catch{}}
@@ -70,7 +85,6 @@ export default function Page(){
       <span className="nav-title">HIMA ILKOM</span>
       <span className="spacer"/>
       <button className="theme-switch" type="button" role="switch" aria-checked={isDark} onClick={toggleTheme} aria-label="Mode gelap" title={isDark?'Mode terang':'Mode gelap'}><span className="knob">{isDark?'🌙':'☀️'}</span></button>
-      <a className="nav-btn nav-login" href="/admin" aria-label="Login Admin" title="Login Admin">Login Admin</a>
     </nav>
     <header className="hero">
       <div className="hero-logos">
@@ -82,9 +96,25 @@ export default function Page(){
     </header>
     <main className="wrap">
       {!selected&&(<>
+        {randomNews.length>0&&(<section className="carousel panel" aria-label="Berita pilihan">
+          <div className="carousel-track" style={{transform:`translateX(-${slide*100}%)`}}
+            onTouchStart={e=>{window.__tx=e.touches[0].clientX;}}
+            onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-(window.__tx||0);if(Math.abs(dx)>40)setSlide(v=>(v+(dx<0?1:-1)+randomNews.length)%randomNews.length);}}>
+            {randomNews.map(a=>(
+              <article key={a.id} className="carousel-slide" onClick={()=>openActivity(a)}>
+                {a.cover?<img src={imgSrc(a.cover)} alt={a.title}/>:<div className="carousel-empty">🎓</div>}
+                <div className="carousel-caption"><span className="badge">{a.category}</span><h3>{a.title}</h3><p>{fmtDate(a.date)}</p></div>
+              </article>))}
+          </div>
+          <button className="carousel-btn prev" type="button" aria-label="Sebelumnya" onClick={()=>setSlide(v=>(v-1+randomNews.length)%randomNews.length)}>‹</button>
+          <button className="carousel-btn next" type="button" aria-label="Berikutnya" onClick={()=>setSlide(v=>(v+1)%randomNews.length)}>›</button>
+          <div className="carousel-dots">{randomNews.map((a,i)=>(
+            <button key={a.id} type="button" aria-label={`Slide ${i+1}`} className={i===slide?'dot active':'dot'} onClick={()=>setSlide(i)}/>))}</div>
+        </section>)}
         <section className="panel about">
           <h2>Tentang HIMA Ilmu Komputer</h2>
           <p>Himpunan Mahasiswa Ilmu Komputer (HIMA ILKOM) adalah organisasi kemahasiswaan di Fakultas Ilmu Komputer Universitas Narotama Surabaya. HIMA ILKOM menjadi wadah aspirasi, pengembangan akademik dan keterampilan, serta jembatan mahasiswa menuju dunia industri melalui pelatihan, workshop, kunjungan industri, pengabdian masyarakat, dan kegiatan pengembangan diri lainnya.</p>
+          <p>Ikuti kami di Instagram: <a href="https://www.instagram.com/himailkom_unnar" target="_blank" rel="noreferrer">@himailkom_unnar</a></p>
           <p>Fakultas Ilmu Komputer Universitas Narotama menaungi tiga program studi:</p>
           <div className="prodi-grid">
             <div className="prodi-card"><h3>Sistem Informasi</h3><p>Fokus pada pengelolaan sistem informasi, analisis proses bisnis, basis data, dan pemanfaatan teknologi informasi untuk mendukung keputusan organisasi.</p></div>
@@ -95,14 +125,18 @@ export default function Page(){
 
         <div className="section-head">
           <h2>Kegiatan HIMA</h2>
-          <input className="search" type="search" placeholder="Cari kegiatan…" value={query} onChange={e=>setQuery(e.target.value)}/>
+          <input className="search" type="search" placeholder="Cari kegiatan…" value={query} onChange={e=>{setQuery(e.target.value);setPageNum(1);}}/>
         </div>
         <div className="filter-bar">
-          <label>Dari bulan <input type="month" value={fromMonth} onChange={e=>setFromMonth(e.target.value)}/></label>
-          <label>Sampai bulan <input type="month" value={toMonth} onChange={e=>setToMonth(e.target.value)}/></label>
+          <label>Dari bulan <input type="month" value={fromMonth} onChange={e=>{setFromMonth(e.target.value);setPageNum(1);}}/></label>
+          <label>Sampai bulan <input type="month" value={toMonth} onChange={e=>{setToMonth(e.target.value);setPageNum(1);}}/></label>
           {(fromMonth||toMonth)&&<button className="btn btn-ghost" type="button" onClick={()=>{setFromMonth('');setToMonth('');}}>Reset</button>}
           <button className="btn btn-ghost" type="button" onClick={()=>setShowCal(v=>!v)}>{showCal?'Sembunyikan kalender':'📅 Tampilkan kalender'}</button>
           <span className="hint">{filtered.length} kegiatan</span>
+          <label>Per halaman <select value={perPage} onChange={e=>{setPerPage(Number(e.target.value));setPageNum(1);}}>
+            <option value={6}>6</option><option value={9}>9</option><option value={12}>12</option>
+            <option value={18}>18</option><option value={24}>24</option><option value={999}>Semua</option>
+          </select></label>
         </div>
         {showCal&&(<div className="calendar panel">
           <div className="cal-head">
@@ -117,7 +151,7 @@ export default function Page(){
         </div>)}
         {loading?<p className="hint">Memuat kegiatan…</p>
         :filtered.length===0?<p className="hint">Belum ada kegiatan yang cocok.</p>
-        :<div className="grid">{filtered.map((a,i)=>(
+        :<><div className="grid">{filtered.slice((Math.min(pageNum,Math.max(1,Math.ceil(filtered.length/perPage)))-1)*perPage,(Math.min(pageNum,Math.max(1,Math.ceil(filtered.length/perPage))))*perPage).map((a,i)=>(
           <article key={a.id} className="card" style={{animationDelay:`${Math.min(i,12)*70}ms`}} onClick={()=>openActivity(a)}>
             {a.cover?<img className="card-cover" src={imgSrc(a.cover)} alt={a.title} loading="lazy" decoding="async"/>
               :<div className="card-cover card-cover-empty">🎓</div>}
@@ -128,7 +162,14 @@ export default function Page(){
               <span className="card-more">Lihat detail →</span>
             </div>
           </article>))}
-        </div>}
+        </div>
+        {filtered.length>perPage&&(<div className="pagination">
+          <button className="btn btn-ghost" type="button" disabled={pageNum<=1} onClick={()=>{setPageNum(p=>Math.max(1,p-1));window.scrollTo({top:0,behavior:'smooth'});}}>‹ Sebelumnya</button>
+          {Array.from({length:Math.ceil(filtered.length/perPage)},(_,i)=>i+1).map(n=>(
+            <button key={n} type="button" className={'btn '+(n===pageNum?'btn-primary':'btn-ghost')} onClick={()=>{setPageNum(n);window.scrollTo({top:0,behavior:'smooth'});}}>{n}</button>))}
+          <button className="btn btn-ghost" type="button" disabled={pageNum>=Math.ceil(filtered.length/perPage)} onClick={()=>{setPageNum(p=>Math.min(Math.ceil(filtered.length/perPage),p+1));window.scrollTo({top:0,behavior:'smooth'});}}>Berikutnya ›</button>
+        </div>)}
+        </>}
       </>)}
       {selected&&(<article className="detail">
         <button className="btn btn-ghost" type="button" onClick={closeActivity}>← Kembali ke daftar kegiatan</button>
@@ -141,7 +182,7 @@ export default function Page(){
     </main>
     <footer className="footer">
       <p><b>HIMA ILKOM</b> — Himpunan Mahasiswa Ilmu Komputer, Universitas Narotama Surabaya</p>
-      <p>Jl. Arief Rahman Hakim No. 51 Surabaya • hima.ilmukomputer@narotama.ac.id</p>
+      <p>Jl. Arief Rahman Hakim No. 51 Surabaya • hima.ilmukomputer@narotama.ac.id • Instagram <a href="https://www.instagram.com/himailkom_unnar" target="_blank" rel="noreferrer">@himailkom_unnar</a></p>
     </footer>
   </>);
 }
