@@ -2,7 +2,7 @@ import {kvConfigured,kvGetJson,kvSetJson,checkSession,ACTIVITIES_KEY} from '../.
 import {SEED_ACTIVITIES,cleanActivity} from '../../lib/data';
 export const dynamic='force-dynamic';
 const CACHE={'Cache-Control':'public, s-maxage=60, stale-while-revalidate=300'};
-function light(a){return{id:a.id,title:a.title,date:a.date,category:a.category,cover:a.cover,sections:[]};}
+function light(a){return{id:a.id,title:a.title,date:a.date,category:a.category,cover:a.cover,highlight:!!a.highlight,sections:[]};}
 export async function GET(request){
   const url=new URL(request.url);
   const id=url.searchParams.get('id');
