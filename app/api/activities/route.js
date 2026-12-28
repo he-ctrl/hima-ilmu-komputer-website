@@ -1,13 +1,26 @@
 import {kvConfigured,kvGetJson,kvSetJson,checkSession,ACTIVITIES_KEY} from '../../lib/kv';
 import {SEED_ACTIVITIES,cleanActivity} from '../../lib/data';
 export const dynamic='force-dynamic';
-export async function GET(){
-  if(!kvConfigured())return Response.json({activities:SEED_ACTIVITIES,db:false,seed:true});
-  try{
-    const list=await kvGetJson(ACTIVITIES_KEY,null);
-    if(!Array.isArray(list)||list.length===0)return Response.json({activities:SEED_ACTIVITIES,db:true,seed:true});
-    return Response.json({activities:list,db:true,seed:false});
-  }catch{return Response.json({activities:SEED_ACTIVITIES,db:false,seed:true});}
+const CACHE={'Cache-Control':'public, s-maxage=60, stale-while-revalidate=300'};
+function light(a){return{id:a.id,title:a.title,date:a.date,category:a.category,cover:a.cover,sections:[]};}
+export async function GET(request){
+  const url=new URL(request.url);
+  const id=url.searchParams.get('id');
+  const listOnly=url.searchParams.get('list')==='1';
+  let list=SEED_ACTIVITIES,db=false,seed=true;
+  if(kvConfigured()){
+    try{const stored=await kvGetJson(ACTIVITIES_KEY,null);
+      if(Array.isArray(stored)&&stored.length){list=stored;db=true;seed=false;}
+      else db=true;
+    }catch{}
+  }
+  if(id){
+    const found=list.find(a=>a.id===id);
+    if(!found)return Response.json({ok:false,error:'Kegiatan tidak ditemukan.'},{status:404});
+    return Response.json({activity:found,db,seed},{headers:CACHE});
+  }
+  if(listOnly)return Response.json({activities:list.map(light),db,seed},{headers:CACHE});
+  return Response.json({activities:list,db,seed},{headers:CACHE});
 }
 export async function POST(request){
   if(!kvConfigured())return Response.json({ok:false,error:'Database belum dikonfigurasi (KV_REST_API_URL / KV_REST_API_TOKEN belum diatur di Vercel).'},{status:503});
