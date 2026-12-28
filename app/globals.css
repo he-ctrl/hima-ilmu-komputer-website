@@ -340,3 +340,9 @@ nav.navbar{top:12px;left:16px;right:16px;max-width:1048px;background:var(--nav-g
 .cal-cell.has{background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
 .cal-cell.has i{position:absolute;top:3px;right:5px;font-size:10px;font-style:normal;background:rgba(255,255,255,.28);border-radius:999px;padding:0 5px}
 @media(max-width:640px){.cal-cell{font-size:12px;border-radius:9px}}
+
+.about h2{margin-top:0}
+.prodi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:16px}
+.prodi-card{background:var(--card);border:1px solid var(--separator);border-radius:16px;padding:18px}
+.prodi-card h3{margin:0 0 8px;color:var(--accent-text)}
+.prodi-card p{margin:0;color:var(--label-secondary)}

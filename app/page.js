@@ -82,6 +82,17 @@ export default function Page(){
     </header>
     <main className="wrap">
       {!selected&&(<>
+        <section className="panel about">
+          <h2>Tentang HIMA Ilmu Komputer</h2>
+          <p>Himpunan Mahasiswa Ilmu Komputer (HIMA ILKOM) adalah organisasi kemahasiswaan di Fakultas Ilmu Komputer Universitas Narotama Surabaya. HIMA ILKOM menjadi wadah aspirasi, pengembangan akademik dan keterampilan, serta jembatan mahasiswa menuju dunia industri melalui pelatihan, workshop, kunjungan industri, pengabdian masyarakat, dan kegiatan pengembangan diri lainnya.</p>
+          <p>Fakultas Ilmu Komputer Universitas Narotama menaungi tiga program studi:</p>
+          <div className="prodi-grid">
+            <div className="prodi-card"><h3>Sistem Informasi</h3><p>Fokus pada pengelolaan sistem informasi, analisis proses bisnis, basis data, dan pemanfaatan teknologi informasi untuk mendukung keputusan organisasi.</p></div>
+            <div className="prodi-card"><h3>Sistem Komputer</h3><p>Fokus pada perangkat keras dan sistem tertanam: mikrokontroler, jaringan komputer, robotika, dan Internet of Things (IoT).</p></div>
+            <div className="prodi-card"><h3>Teknik Informatika</h3><p>Fokus pada pengembangan perangkat lunak, algoritma, kecerdasan buatan, dan rekayasa aplikasi web maupun mobile.</p></div>
+          </div>
+        </section>
+
         <div className="section-head">
           <h2>Kegiatan HIMA</h2>
           <input className="search" type="search" placeholder="Cari kegiatan…" value={query} onChange={e=>setQuery(e.target.value)}/>
