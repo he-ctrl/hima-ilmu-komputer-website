@@ -25,43 +25,61 @@ function fileToDataUrl(file,maxDim=1280,quality=0.82){
 }
 
 function WordEditor({html,onChange}){
-  const ref=useRef(null);
+  const ref=useRef(null); const saved=useRef(null);
   useEffect(()=>{if(ref.current&&ref.current.innerHTML!==html)ref.current.innerHTML=html||'<p></p>';},[]); // eslint-disable-line
+  function saveSel(){const sel=window.getSelection();if(sel&&sel.rangeCount&&ref.current?.contains(sel.anchorNode))saved.current=sel.getRangeAt(0).cloneRange();}
+  function restoreSel(){ref.current?.focus();if(saved.current){const sel=window.getSelection();sel.removeAllRanges();sel.addRange(saved.current);}}
   function cmd(command,value=null){
+    restoreSel();
+    try{document.execCommand('styleWithCSS',false,true);}catch{}
     document.execCommand(command,false,value);
+    saveSel();
     if(ref.current)onChange(ref.current.innerHTML);
-    ref.current?.focus();
   }
+  const btn=(title,label,command,value)=>(
+    <button type="button" title={title} onMouseDown={e=>{e.preventDefault();cmd(command,value);}}>{label}</button>);
   return(<div className="word-editor">
     <div className="word-toolbar">
-      <select title="Font" defaultValue="Arial" onChange={e=>cmd('fontName',e.target.value)}>
+      <select title="Gaya paragraf" defaultValue="p" onMouseDown={saveSel} onChange={e=>cmd('formatBlock',e.target.value)}>
+        <option value="p">Normal</option><option value="h1">Judul 1</option><option value="h2">Judul 2</option>
+        <option value="h3">Judul 3</option><option value="blockquote">Kutipan</option>
+      </select>
+      <select title="Font" defaultValue="Arial" onMouseDown={saveSel} onChange={e=>cmd('fontName',e.target.value)}>
         {FONTS.map(f=><option key={f} value={f} style={{fontFamily:f}}>{f}</option>)}
       </select>
-      <select title="Ukuran font" defaultValue="3" onChange={e=>cmd('fontSize',e.target.value)}>
+      <select title="Ukuran font" defaultValue="3" onMouseDown={saveSel} onChange={e=>cmd('fontSize',e.target.value)}>
         <option value="1">8 pt</option><option value="2">10 pt</option><option value="3">12 pt</option>
         <option value="4">14 pt</option><option value="5">18 pt</option><option value="6">24 pt</option><option value="7">36 pt</option>
       </select>
       <span className="tb-sep"/>
-      <button type="button" title="Tebal (Bold)" onMouseDown={e=>{e.preventDefault();cmd('bold');}}><b>B</b></button>
-      <button type="button" title="Miring (Italic)" onMouseDown={e=>{e.preventDefault();cmd('italic');}}><i>I</i></button>
-      <button type="button" title="Garis bawah (Underline)" onMouseDown={e=>{e.preventDefault();cmd('underline');}}><u>U</u></button>
-      <button type="button" title="Coret (Strikethrough)" onMouseDown={e=>{e.preventDefault();cmd('strikeThrough');}}><s>S</s></button>
+      {btn('Tebal (Ctrl+B)',<b>B</b>,'bold')}
+      {btn('Miring (Ctrl+I)',<i>I</i>,'italic')}
+      {btn('Garis bawah (Ctrl+U)',<u>U</u>,'underline')}
+      {btn('Coret',<s>S</s>,'strikeThrough')}
+      {btn('Subscript',<span>x₂</span>,'subscript')}
+      {btn('Superscript',<span>x²</span>,'superscript')}
       <span className="tb-sep"/>
-      <label className="tb-color" title="Warna teks">A<input type="color" defaultValue="#000000" onChange={e=>cmd('foreColor',e.target.value)}/></label>
-      <label className="tb-color tb-highlight" title="Warna sorot (highlight)">A<input type="color" defaultValue="#ffff00" onChange={e=>cmd('hiliteColor',e.target.value)}/></label>
+      <label className="tb-color" title="Warna teks">A<input type="color" defaultValue="#000000" onMouseDown={saveSel} onChange={e=>cmd('foreColor',e.target.value)}/></label>
+      <label className="tb-color tb-highlight" title="Warna sorot (highlight)">A<input type="color" defaultValue="#ffff00" onMouseDown={saveSel} onChange={e=>cmd('hiliteColor',e.target.value)}/></label>
       <span className="tb-sep"/>
-      <button type="button" title="Rata kiri" onMouseDown={e=>{e.preventDefault();cmd('justifyLeft');}}>⬅</button>
-      <button type="button" title="Rata tengah" onMouseDown={e=>{e.preventDefault();cmd('justifyCenter');}}>↔</button>
-      <button type="button" title="Rata kanan" onMouseDown={e=>{e.preventDefault();cmd('justifyRight');}}>➡</button>
-      <button type="button" title="Rata kanan-kiri (justify)" onMouseDown={e=>{e.preventDefault();cmd('justifyFull');}}>☰</button>
+      {btn('Rata kiri','⬅','justifyLeft')}
+      {btn('Rata tengah','↔','justifyCenter')}
+      {btn('Rata kanan','➡','justifyRight')}
+      {btn('Rata kanan-kiri','☰','justifyFull')}
       <span className="tb-sep"/>
-      <button type="button" title="Daftar bullet" onMouseDown={e=>{e.preventDefault();cmd('insertUnorderedList');}}>•≡</button>
-      <button type="button" title="Daftar nomor" onMouseDown={e=>{e.preventDefault();cmd('insertOrderedList');}}>1≡</button>
-      <button type="button" title="Sisipkan tautan" onMouseDown={e=>{e.preventDefault();const u=prompt('URL tautan:','https://');if(u)cmd('createLink',u);}}>🔗</button>
-      <button type="button" title="Hapus format" onMouseDown={e=>{e.preventDefault();cmd('removeFormat');}}>🧹</button>
+      {btn('Daftar bullet','•≡','insertUnorderedList')}
+      {btn('Daftar nomor','1≡','insertOrderedList')}
+      {btn('Kurangi indentasi','⇤','outdent')}
+      {btn('Tambah indentasi','⇥','indent')}
+      <span className="tb-sep"/>
+      <button type="button" title="Sisipkan tautan" onMouseDown={e=>{e.preventDefault();saveSel();const u=prompt('URL tautan:','https://');if(u)cmd('createLink',u);}}>🔗</button>
+      {btn('Hapus format','🧹','removeFormat')}
+      {btn('Undo','↩','undo')}
+      {btn('Redo','↪','redo')}
     </div>
     <div ref={ref} className="word-area" contentEditable suppressContentEditableWarning
-      onInput={()=>onChange(ref.current.innerHTML)} data-placeholder="Tulis isi kegiatan di sini…"/>
+      onInput={()=>onChange(ref.current.innerHTML)} onMouseUp={saveSel} onKeyUp={saveSel}
+      data-placeholder="Tulis isi kegiatan di sini… Blok teks lalu ubah formatnya dari toolbar."/>
   </div>);
 }
 
