@@ -39,7 +39,8 @@ export default function Page(){
   const [showCal,setShowCal]=useState(false);
   const [pageNum,setPageNum]=useState(1);
   const [perPage,setPerPage]=useState(9);
-  const [slide,setSlide]=useState(0);
+  const [slide,setSlide]=useState(1);
+  const [slideAnim,setSlideAnim]=useState(true);
   const [randomNews,setRandomNews]=useState([]);
   const [calMonth,setCalMonth]=useState(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');});
   useEffect(()=>{
@@ -57,7 +58,7 @@ export default function Page(){
   },[]);
   useEffect(()=>{
     if(randomNews.length<2||selected)return;
-    const t=setInterval(()=>setSlide(v=>(v+1)%randomNews.length),4000);
+    const t=setInterval(()=>{setSlideAnim(true);setSlide(v=>v+1);},4000);
     return ()=>clearInterval(t);
   },[randomNews,selected]);
   function openActivity(a){setSelected(a);window.scrollTo({top:0});try{history.pushState({activity:a.id},'', '#'+a.id);}catch{}
@@ -97,19 +98,20 @@ export default function Page(){
     <main className="wrap">
       {!selected&&(<>
         {randomNews.length>0&&(<section className="carousel panel" aria-label="Berita pilihan">
-          <div className="carousel-track" style={{transform:`translateX(-${slide*100}%)`}}
+          <div className="carousel-track" style={{transform:`translateX(-${slide*100}%)`,transition:slideAnim?'transform .6s ease':'none'}}
+            onTransitionEnd={()=>{if(slide===0){setSlideAnim(false);setSlide(randomNews.length);}else if(slide===randomNews.length+1){setSlideAnim(false);setSlide(1);}}}
             onTouchStart={e=>{window.__tx=e.touches[0].clientX;}}
-            onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-(window.__tx||0);if(Math.abs(dx)>40)setSlide(v=>(v+(dx<0?1:-1)+randomNews.length)%randomNews.length);}}>
-            {randomNews.map(a=>(
-              <article key={a.id} className="carousel-slide" onClick={()=>openActivity(a)}>
+            onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-(window.__tx||0);if(Math.abs(dx)>40){setSlideAnim(true);setSlide(v=>v+(dx<0?1:-1));}}}>
+            {[randomNews[randomNews.length-1],...randomNews,randomNews[0]].map((a,i)=>(
+              <article key={a.id+'-'+i} className="carousel-slide" onClick={()=>openActivity(a)}>
                 {a.cover?<img src={imgSrc(a.cover)} alt={a.title}/>:<div className="carousel-empty">🎓</div>}
                 <div className="carousel-caption"><span className="badge">{a.category}</span><h3>{a.title}</h3><p>{fmtDate(a.date)}</p></div>
               </article>))}
           </div>
-          <button className="carousel-btn prev" type="button" aria-label="Sebelumnya" onClick={()=>setSlide(v=>(v-1+randomNews.length)%randomNews.length)}>‹</button>
-          <button className="carousel-btn next" type="button" aria-label="Berikutnya" onClick={()=>setSlide(v=>(v+1)%randomNews.length)}>›</button>
+          <button className="carousel-btn prev" type="button" aria-label="Sebelumnya" onClick={()=>{setSlideAnim(true);setSlide(v=>v-1);}}>‹</button>
+          <button className="carousel-btn next" type="button" aria-label="Berikutnya" onClick={()=>{setSlideAnim(true);setSlide(v=>v+1);}}>›</button>
           <div className="carousel-dots">{randomNews.map((a,i)=>(
-            <button key={a.id} type="button" aria-label={`Slide ${i+1}`} className={i===slide?'dot active':'dot'} onClick={()=>setSlide(i)}/>))}</div>
+            <button key={a.id} type="button" aria-label={`Slide ${i+1}`} className={i===((slide-1+randomNews.length)%randomNews.length)?'dot active':'dot'} onClick={()=>{setSlideAnim(true);setSlide(i+1);}}/>))}</div>
         </section>)}
         <section className="panel about">
           <h2>Tentang HIMA Ilmu Komputer</h2>
