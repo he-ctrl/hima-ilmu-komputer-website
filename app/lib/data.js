@@ -34,7 +34,7 @@ export function cleanActivity(a){
     title:String(a?.title||'Tanpa judul').slice(0,200),
     date:String(a?.date||'').slice(0,20),
     category:String(a?.category||'Kegiatan').slice(0,60),
-    cover:String(a?.cover||'').slice(0,12000000),
+    cover:String(a?.cover||'').slice(0,12000000),highlight:!!a?.highlight,
     sections,updatedAt:new Date().toISOString(),
   };
 }
