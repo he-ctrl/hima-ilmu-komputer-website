@@ -216,7 +216,7 @@ export default function AdminPage(){
       <div className="admin-list">{activities.map(a=>(
         <div key={a.id} className="admin-item">
           {a.cover?<img src={imgSrc(a.cover)} alt=""/>:<div className="admin-thumb-empty">🎓</div>}
-          <div className="admin-item-body"><b>{a.title}</b><span>{a.category} • {a.date} • </span></div>
+          <div className="admin-item-body"><b>{a.title}</b><span>{a.category} • {a.date}{a.highlight?' • ⭐ Highlight':''} • </span></div>
           <button className="btn btn-outline" type="button" onClick={()=>editActivity(a)}>Edit</button>
           <button className="btn btn-danger" type="button" onClick={()=>remove(a)}>{confirmDelete===a.id?'Ya, hapus':'Hapus'}</button>
         </div>))}
@@ -237,6 +237,7 @@ export default function AdminPage(){
         <label>Tanggal<input type="date" value={editing.date} onChange={e=>setEditing({...editing,date:e.target.value})}/></label>
         <label>Kategori<input type="text" value={editing.category} onChange={e=>setEditing({...editing,category:e.target.value})} placeholder="Workshop / Pelatihan / …"/></label>
       </div>
+      <label className="check-row"><input type="checkbox" checked={!!editing.highlight} onChange={e=>setEditing({...editing,highlight:e.target.checked})}/> Highlight di carousel dashboard (berita pilihan)</label>
       <label>Foto sampul (cover)
         <input type="file" accept="image/*" onChange={e=>handleCover(e.target.files?.[0])}/>
       </label>
