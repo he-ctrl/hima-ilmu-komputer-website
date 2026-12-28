@@ -37,7 +37,7 @@ export async function POST(request){
   list=list.slice(0,200);
   const ok=await kvSetJson(ACTIVITIES_KEY,list);
   if(!ok)return Response.json({ok:false,error:'Gagal menyimpan ke database.'},{status:500});
-  return Response.json({ok:true,activities:list});
+  return Response.json({ok:true,activities:list.map(light)});
 }
 export async function DELETE(request){
   if(!kvConfigured())return Response.json({ok:false,error:'Database belum dikonfigurasi.'},{status:503});
@@ -49,5 +49,5 @@ export async function DELETE(request){
   list=list.filter(a=>a.id!==id);
   const ok=await kvSetJson(ACTIVITIES_KEY,list);
   if(!ok)return Response.json({ok:false,error:'Gagal menghapus.'},{status:500});
-  return Response.json({ok:true,activities:list});
+  return Response.json({ok:true,activities:list.map(light)});
 }
