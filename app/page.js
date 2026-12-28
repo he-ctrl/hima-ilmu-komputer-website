@@ -76,7 +76,7 @@ export default function Page(){
     if(fromMonth&&m<fromMonth)return false;
     if(toMonth&&m>toMonth)return false;
     return true;
-  });
+  }).sort((x,y)=>(y.highlight?1:0)-(x.highlight?1:0));
   const calDays=(()=>{const[y,mo]=calMonth.split('-').map(Number);const first=new Date(y,mo-1,1);const start=(first.getDay()+6)%7;const total=new Date(y,mo,0).getDate();const cells=[];for(let i=0;i<start;i++)cells.push(null);for(let d=1;d<=total;d++){const ds=calMonth+'-'+String(d).padStart(2,'0');cells.push({d,ds,acts:activities.filter(a=>a.date===ds)});}return cells;})();
   function shiftCal(n){const[y,mo]=calMonth.split('-').map(Number);const dt=new Date(y,mo-1+n,1);setCalMonth(dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'));}
   return(<>
@@ -152,11 +152,11 @@ export default function Page(){
         {loading?<p className="hint">Memuat kegiatan…</p>
         :filtered.length===0?<p className="hint">Belum ada kegiatan yang cocok.</p>
         :<><div className="grid">{filtered.slice((Math.min(pageNum,Math.max(1,Math.ceil(filtered.length/perPage)))-1)*perPage,(Math.min(pageNum,Math.max(1,Math.ceil(filtered.length/perPage))))*perPage).map((a,i)=>(
-          <article key={a.id} className="card" style={{animationDelay:`${Math.min(i,12)*70}ms`}} onClick={()=>openActivity(a)}>
+          <article key={a.id} className={'card'+(a.highlight?' card-highlight':'')+(!a.highlight&&i%7===3?' card-wide':'')+(!a.highlight&&i%7===5?' card-tall':'')} style={{animationDelay:`${Math.min(i,12)*70}ms`}} onClick={()=>openActivity(a)}>
             {a.cover?<img className="card-cover" src={imgSrc(a.cover)} alt={a.title} loading="lazy" decoding="async"/>
               :<div className="card-cover card-cover-empty">🎓</div>}
             <div className="card-body">
-              <span className="badge">{a.category}</span>
+              <span className="badge">{a.highlight?'⭐ Highlight • ':''}{a.category}</span>
               <h3>{a.title}</h3>
               <p className="card-date">{fmtDate(a.date)}</p>
               <span className="card-more">Lihat detail →</span>
