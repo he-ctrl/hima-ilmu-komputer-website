@@ -107,7 +107,7 @@ export default function AdminPage(){
   const [pw,setPw]=useState({current:'',next:''});
 
   async function load(){
-    const d=await fetch('/api/activities').then(r=>r.json()).catch(()=>({}));
+    const d=await fetch('/api/activities?list=1&t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({}));
     if(Array.isArray(d.activities))setActivities(d.activities);
     setSeed(Boolean(d.seed));
   }
@@ -133,6 +133,10 @@ export default function AdminPage(){
     setSaving(false);
     if(!r.ok){setMsg(d.error||'Gagal menyimpan.');return;}
     setActivities(d.activities);setSeed(false);setEditing(null);setMsg('Kegiatan tersimpan.');
+  }
+  async function editActivity(a){
+    const d=await fetch('/api/activities?id='+encodeURIComponent(a.id)+'&t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({}));
+    setEditing(JSON.parse(JSON.stringify(d.activity||a)));
   }
   async function remove(a){
     if(!confirm(`Hapus kegiatan "${a.title}"?`))return;
@@ -192,8 +196,8 @@ export default function AdminPage(){
       <div className="admin-list">{activities.map(a=>(
         <div key={a.id} className="admin-item">
           {a.cover?<img src={imgSrc(a.cover)} alt=""/>:<div className="admin-thumb-empty">🎓</div>}
-          <div className="admin-item-body"><b>{a.title}</b><span>{a.category} • {a.date} • {(a.sections||[]).length} section</span></div>
-          <button className="btn btn-outline" type="button" onClick={()=>setEditing(JSON.parse(JSON.stringify(a)))}>Edit</button>
+          <div className="admin-item-body"><b>{a.title}</b><span>{a.category} • {a.date} • </span></div>
+          <button className="btn btn-outline" type="button" onClick={()=>editActivity(a)}>Edit</button>
           <button className="btn btn-danger" type="button" onClick={()=>remove(a)}>Hapus</button>
         </div>))}
       </div>
