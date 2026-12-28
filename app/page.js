@@ -135,10 +135,6 @@ export default function Page(){
           {(fromMonth||toMonth)&&<button className="btn btn-ghost" type="button" onClick={()=>{setFromMonth('');setToMonth('');}}>Reset</button>}
           <button className="btn btn-ghost" type="button" onClick={()=>setShowCal(v=>!v)}>{showCal?'Sembunyikan kalender':'📅 Tampilkan kalender'}</button>
           <span className="hint">{filtered.length} kegiatan</span>
-          <label>Per halaman <select value={perPage} onChange={e=>{setPerPage(Number(e.target.value));setPageNum(1);}}>
-            <option value={6}>6</option><option value={9}>9</option><option value={12}>12</option>
-            <option value={18}>18</option><option value={24}>24</option><option value={999}>Semua</option>
-          </select></label>
         </div>
         {showCal&&(<div className="calendar panel">
           <div className="cal-head">
@@ -154,7 +150,7 @@ export default function Page(){
         {loading?<p className="hint">Memuat kegiatan…</p>
         :filtered.length===0?<p className="hint">Belum ada kegiatan yang cocok.</p>
         :<><div className="grid">{filtered.slice((Math.min(pageNum,Math.max(1,Math.ceil(filtered.length/perPage)))-1)*perPage,(Math.min(pageNum,Math.max(1,Math.ceil(filtered.length/perPage))))*perPage).map((a,i)=>(
-          <article key={a.id} className={'card'+(a.highlight?' card-highlight':'')+(!a.highlight&&i%7===3?' card-wide':'')+(!a.highlight&&i%7===5?' card-tall':'')} style={{animationDelay:`${Math.min(i,12)*70}ms`}} onClick={()=>openActivity(a)}>
+          <article key={a.id} className={'card'+(a.highlight?' card-highlight':'')} style={{animationDelay:`${Math.min(i,12)*70}ms`}} onClick={()=>openActivity(a)}>
             {a.cover?<img className="card-cover" src={imgSrc(a.cover)} alt={a.title} loading="lazy" decoding="async"/>
               :<div className="card-cover card-cover-empty">🎓</div>}
             <div className="card-body">
@@ -165,11 +161,15 @@ export default function Page(){
             </div>
           </article>))}
         </div>
-        {filtered.length>perPage&&(<div className="pagination">
-          <button className="btn btn-ghost" type="button" disabled={pageNum<=1} onClick={()=>{setPageNum(p=>Math.max(1,p-1));window.scrollTo({top:0,behavior:'smooth'});}}>‹ Sebelumnya</button>
+        {(<div className="pagination">
+          <button className="btn btn-ghost" type="button" disabled={pageNum<=1} onClick={()=>{setPageNum(p=>Math.max(1,p-1));document.querySelector('.grid')?.scrollIntoView({behavior:'smooth',block:'start'});}}>‹ Sebelumnya</button>
           {Array.from({length:Math.ceil(filtered.length/perPage)},(_,i)=>i+1).map(n=>(
-            <button key={n} type="button" className={'btn '+(n===pageNum?'btn-primary':'btn-ghost')} onClick={()=>{setPageNum(n);window.scrollTo({top:0,behavior:'smooth'});}}>{n}</button>))}
-          <button className="btn btn-ghost" type="button" disabled={pageNum>=Math.ceil(filtered.length/perPage)} onClick={()=>{setPageNum(p=>Math.min(Math.ceil(filtered.length/perPage),p+1));window.scrollTo({top:0,behavior:'smooth'});}}>Berikutnya ›</button>
+            <button key={n} type="button" className={'btn '+(n===pageNum?'btn-primary':'btn-ghost')} onClick={()=>{setPageNum(n);document.querySelector('.grid')?.scrollIntoView({behavior:'smooth',block:'start'});}}>{n}</button>))}
+          <button className="btn btn-ghost" type="button" disabled={pageNum>=Math.ceil(filtered.length/perPage)} onClick={()=>{setPageNum(p=>Math.min(Math.ceil(filtered.length/perPage),p+1));document.querySelector('.grid')?.scrollIntoView({behavior:'smooth',block:'start'});}}>Berikutnya ›</button>
+          <label>Per halaman <select value={perPage} onChange={e=>{setPerPage(Number(e.target.value));setPageNum(1);}}>
+            <option value={6}>6</option><option value={9}>9</option><option value={12}>12</option>
+            <option value={18}>18</option><option value={24}>24</option><option value={999}>Semua</option>
+          </select></label>
         </div>)}
         </>}
       </>)}

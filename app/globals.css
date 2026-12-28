@@ -367,12 +367,9 @@ nav.navbar{top:12px;left:16px;right:16px;max-width:1048px;background:var(--nav-g
 @media(max-width:640px){.carousel-slide img,.carousel-empty{height:230px}.carousel-caption h3{font-size:19px}}
 
 /* Bento editorial grid: highlight hero terbesar di atas, card lain bervariasi */
-.grid{grid-template-columns:repeat(4,1fr);grid-auto-flow:dense}
+.grid{grid-template-columns:repeat(3,1fr)}
 .card-highlight{grid-column:span 2;grid-row:span 2}
 .card-highlight .card-cover{height:340px}
 .card-highlight h3{font-size:26px}
-.card-wide{grid-column:span 2}
-.card-tall{grid-row:span 2}
-.card-tall .card-cover{height:320px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.card-highlight{grid-column:span 2}}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.card-highlight,.card-wide{grid-column:span 1}.card-highlight .card-cover{height:240px}}
