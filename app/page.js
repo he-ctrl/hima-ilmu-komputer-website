@@ -34,6 +34,10 @@ export default function Page(){
   const [selected,setSelected]=useState(null);
   const [theme,setTheme]=useState(null);
   const [query,setQuery]=useState('');
+  const [fromMonth,setFromMonth]=useState('');
+  const [toMonth,setToMonth]=useState('');
+  const [showCal,setShowCal]=useState(false);
+  const [calMonth,setCalMonth]=useState(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');});
   useEffect(()=>{
     fetch('/api/activities').then(r=>r.json()).then(d=>{if(Array.isArray(d.activities))setActivities(d.activities);}).catch(()=>{}).finally(()=>setLoading(false));
     try{const t=localStorage.getItem('hima-theme');if(t==='dark'||t==='light'){setTheme(t);document.documentElement.dataset.theme=t;}}catch{}
@@ -45,7 +49,15 @@ export default function Page(){
     try{localStorage.setItem('hima-theme',next);}catch{}
   }
   const isDark=theme==='dark';
-  const filtered=activities.filter(a=>(a.title+' '+a.category).toLowerCase().includes(query.toLowerCase()));
+  const filtered=activities.filter(a=>{
+    if(!(a.title+' '+a.category).toLowerCase().includes(query.toLowerCase()))return false;
+    const m=(a.date||'').slice(0,7);
+    if(fromMonth&&m<fromMonth)return false;
+    if(toMonth&&m>toMonth)return false;
+    return true;
+  });
+  const calDays=(()=>{const[y,mo]=calMonth.split('-').map(Number);const first=new Date(y,mo-1,1);const start=(first.getDay()+6)%7;const total=new Date(y,mo,0).getDate();const cells=[];for(let i=0;i<start;i++)cells.push(null);for(let d=1;d<=total;d++){const ds=calMonth+'-'+String(d).padStart(2,'0');cells.push({d,ds,acts:activities.filter(a=>a.date===ds)});}return cells;})();
+  function shiftCal(n){const[y,mo]=calMonth.split('-').map(Number);const dt=new Date(y,mo-1+n,1);setCalMonth(dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'));}
   return(<>
     <nav className="navbar">
       <img className="nav-logo" src="/logo-himailkom.png" alt="Logo HIMA ILKOM"/>
@@ -68,6 +80,24 @@ export default function Page(){
           <h2>Kegiatan HIMA</h2>
           <input className="search" type="search" placeholder="Cari kegiatan…" value={query} onChange={e=>setQuery(e.target.value)}/>
         </div>
+        <div className="filter-bar">
+          <label>Dari bulan <input type="month" value={fromMonth} onChange={e=>setFromMonth(e.target.value)}/></label>
+          <label>Sampai bulan <input type="month" value={toMonth} onChange={e=>setToMonth(e.target.value)}/></label>
+          {(fromMonth||toMonth)&&<button className="btn btn-ghost" type="button" onClick={()=>{setFromMonth('');setToMonth('');}}>Reset</button>}
+          <button className="btn btn-ghost" type="button" onClick={()=>setShowCal(v=>!v)}>{showCal?'Sembunyikan kalender':'📅 Tampilkan kalender'}</button>
+          <span className="hint">{filtered.length} kegiatan</span>
+        </div>
+        {showCal&&(<div className="calendar panel">
+          <div className="cal-head">
+            <button className="btn btn-ghost" type="button" onClick={()=>shiftCal(-1)}>‹</button>
+            <b>{new Date(calMonth+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</b>
+            <button className="btn btn-ghost" type="button" onClick={()=>shiftCal(1)}>›</button>
+          </div>
+          <div className="cal-grid cal-dow">{['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=><span key={d}>{d}</span>)}</div>
+          <div className="cal-grid">{calDays.map((c,i)=>c===null?<span key={i} className="cal-cell empty"/>
+            :<button key={i} type="button" className={'cal-cell'+(c.acts.length?' has':'')} title={c.acts.map(a=>a.title).join(', ')} onClick={()=>{if(c.acts.length===1){setSelected(c.acts[0]);window.scrollTo({top:0});}else if(c.acts.length>1){setFromMonth(calMonth);setToMonth(calMonth);}}}>{c.d}{c.acts.length>0&&<i>{c.acts.length}</i>}</button>)}</div>
+          <p className="hint">Tanggal bertanda = ada kegiatan. Klik tanggal untuk membuka kegiatannya.</p>
+        </div>)}
         {loading?<p className="hint">Memuat kegiatan…</p>
         :filtered.length===0?<p className="hint">Belum ada kegiatan yang cocok.</p>
         :<div className="grid">{filtered.map((a,i)=>(

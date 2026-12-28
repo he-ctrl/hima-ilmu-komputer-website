@@ -327,3 +327,16 @@ nav.navbar{top:12px;left:16px;right:16px;max-width:1048px;background:var(--nav-g
 .admin-item:hover{transform:translateY(-2px);box-shadow:var(--shadow-card)}
 .detail{animation:card-in .4s ease both}
 @media(prefers-reduced-motion:reduce){.card,.admin-item,.detail{animation:none;transition:none}.card:hover,.admin-item:hover{transform:none}.card:hover .card-cover{transform:none}}
+
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.filter-bar label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--label-secondary)}
+.filter-bar input[type=month]{padding:8px 10px;border-radius:10px;border:1px solid var(--separator);background:var(--card);color:var(--label);font:inherit;font-size:13px}
+.calendar{margin:0 0 20px;animation:cardIn .45s ease both}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow span{text-align:center;font-size:12px;color:var(--label-secondary);font-weight:600}
+.cal-cell{position:relative;aspect-ratio:1;border:1px solid var(--separator);border-radius:12px;background:transparent;color:var(--label);font:inherit;font-size:14px;cursor:default}
+.cal-cell.empty{border:0}
+.cal-cell.has{background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+.cal-cell.has i{position:absolute;top:3px;right:5px;font-size:10px;font-style:normal;background:rgba(255,255,255,.28);border-radius:999px;padding:0 5px}
+@media(max-width:640px){.cal-cell{font-size:12px;border-radius:9px}}
