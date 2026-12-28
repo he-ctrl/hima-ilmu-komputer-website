@@ -90,7 +90,7 @@ function MediaEditor({section,onChange}){
     </label>
     {section.src&&(yt?<p className="hint">▶️ Video YouTube terdeteksi, akan tampil sebagai embed.</p>
       :section.kind==='video'?<video className="media-preview" src={section.src} controls/>
-      :<img className="media-preview" src={section.src} alt="Pratinjau"/>)}
+      :<img className="media-preview" src={imgSrc(section.src)} alt="Pratinjau"/>)}
   </div>);
 }
 
