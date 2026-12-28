@@ -38,3 +38,9 @@ export function cleanActivity(a){
     sections,updatedAt:new Date().toISOString(),
   };
 }
+export function imgSrc(url){
+  const s=String(url||'');
+  const m=s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([\w-]{10,})/);
+  if(m)return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`;
+  return s;
+}
