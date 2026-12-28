@@ -1,7 +1,7 @@
 import {kvConfigured,kvGetJson,ACTIVITIES_KEY} from '../../lib/kv';
 import {SEED_ACTIVITIES} from '../../lib/data';
 export const dynamic='force-dynamic';
-const CACHE={'Cache-Control':'public, s-maxage=60, stale-while-revalidate=300'};
+const CACHE={'Cache-Control':'no-store'};
 function light(a){return{id:a.id,title:a.title,date:a.date,category:a.category,cover:a.cover,highlight:!!a.highlight,sections:[]};}
 export async function GET(request){
   const url=new URL(request.url);
